@@ -26,6 +26,8 @@ PYTHON_FILES = [
     "main.py",
     "pipeline_prefect.py",
 ]
+
+
 # TASK 0: Retrieve project from GitHub
 @task(name="Retrieve Project")
 def retrieve_project_task():
@@ -36,6 +38,7 @@ def retrieve_project_task():
         check=True,
     )
     print("Project retrieved successfully from GitHub!")
+
 
 # TASK 1: Install dependencies
 @task(name="Install Dependencies")
@@ -159,6 +162,7 @@ def all_flow():
     model = train_model_task(data)
     save_model_task(model)
     evaluate_model_task(model, data)
+
 
 # FLOW 3: Training
 @flow(name="train")
