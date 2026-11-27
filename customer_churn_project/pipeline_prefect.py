@@ -26,7 +26,16 @@ PYTHON_FILES = [
     "main.py",
     "pipeline_prefect.py",
 ]
-
+# TASK 0: Retrieve project from GitHub
+@task(name="Retrieve Project")
+def retrieve_project_task():
+    """Retrieve the latest project version from GitHub."""
+    subprocess.run(
+        ["git", "pull", "--ff-only", "origin", "master"],
+        cwd=BASE_DIR.parent,
+        check=True,
+    )
+    print("Project retrieved successfully from GitHub!")
 
 # TASK 1: Install dependencies
 @task(name="Install Dependencies")
@@ -142,6 +151,7 @@ def code_flow():
 @flow(name="all")
 def all_flow():
     """Execute code checks and the complete ML pipeline."""
+    retrieve_project_task()
     install_dependencies()
     code_flow()
 
@@ -149,7 +159,6 @@ def all_flow():
     model = train_model_task(data)
     save_model_task(model)
     evaluate_model_task(model, data)
-
 
 # FLOW 3: Training
 @flow(name="train")
