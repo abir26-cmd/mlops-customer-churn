@@ -1,5 +1,3 @@
-"""Main script for the customer churn prediction application."""
-
 import argparse
 
 from model_pipeline import (
@@ -7,38 +5,56 @@ from model_pipeline import (
     train_model,
     evaluate_model,
     save_model,
-    load_model,
+    load_model
 )
 
 
 def main():
-    """Execute the selected machine learning action."""
-    parser = argparse.ArgumentParser(description="Customer Churn Prediction Pipeline")
 
-    parser.add_argument("--action", choices=["train", "evaluate"], default="train")
-    parser.add_argument("--data", default="Churn_Modelling.csv")
+    parser = argparse.ArgumentParser(
+        description="Customer Churn Prediction Pipeline"
+    )
+
+    parser.add_argument(
+        "--data",
+        default="data/Churn_Modelling.csv",
+        help="Chemin du dataset"
+    )
+
+    parser.add_argument(
+        "--model",
+        default="classifier.joblib",
+        help="Chemin du modèle sauvegardé"
+    )
+
+    parser.add_argument(
+        "--mode",
+        choices=["train", "predict"],
+        default="train",
+        help="Mode d'exécution"
+    )
 
     args = parser.parse_args()
 
-    if args.action == "train":
-        print("Preparing data...")
+    if args.mode == "train":
 
-        x_train, x_test, y_train, y_test = prepare_data(args.data)
+        X_train, X_test, y_train, y_test = prepare_data(args.data)
 
-        print("Training model...")
-        model = train_model(x_train, y_train)
+        model = train_model(X_train, y_train)
 
-        print("Evaluating model...")
-        evaluate_model(model, x_test, y_test)
+        evaluate_model(model, X_test, y_test)
 
-        print("Saving model...")
-        save_model(model)
+        save_model(model, args.model)
 
-    elif args.action == "evaluate":
-        _, x_test, _, y_test = prepare_data(args.data)
+    elif args.mode == "predict":
 
-        model = load_model()
-        evaluate_model(model, x_test, y_test)
+        X_train, X_test, y_train, y_test = prepare_data(args.data)
+
+        model = load_model(args.model)
+
+        predictions = model.predict(X_test)
+
+        print("Nombre de prédictions :", len(predictions))
 
 
 if __name__ == "__main__":
